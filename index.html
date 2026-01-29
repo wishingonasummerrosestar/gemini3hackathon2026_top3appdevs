@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Financial Planner RPG</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- GLOBAL FORTUNE CAT GUIDE -->
+    <div id="fortune-cat-overlay">
+        <!-- 1. The Bubble -->
+        <div id="cat-bubble">Welcome! I'm Fortune Cat. 😺</div>
+        
+        <!-- 2. The Cat Image -->
+        <!-- Use this exact line. If image fails, it shows a massive emoji -->
+        <img src="assets/cat.png" class="cat-avatar" alt="🐱" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+        <div class="cat-avatar" style="font-size:80px; display:none; text-align:right;">🐱</div>
+    </div>cd
+
+    <!-- 1. INTRO / LOGIN SCREEN -->
+    <div id="screen-intro" class="screen">
+        <div style="text-align:center">
+            <h1 style="font-size: 60px; color: white; text-shadow: 4px 4px #ef629f;">My Financial Journey</h1>
+            
+            <div class="notebook" style="height: 450px; align-items: center; justify-content: center; flex-direction: column;">
+                <h2>Who are you today?</h2>
+                
+                <!-- API KEY INPUT (Optional, for sharing) -->
+                <div style="width: 80%; border-bottom: 1px dashed #ccc; padding-bottom: 10px; margin-bottom: 10px;">
+                    <input type="password" id="api-key-input" placeholder="Paste Gemini API Key Here (starts with AIza...)" 
+                           style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px;">
+                </div>
+
+                <div id="persona-grid" class="persona-grid">
+                    <p>Enter Key & Select Mode...</p>
+                </div>
+                
+                <!-- BUTTON ROW (Fixed Alignment) -->
+                <div class="button-row">
+                    <button class="btn" onclick="game.mockPersonas()" style="background:#ddd; color:#333;">
+                        Test Mode
+                    </button>
+                    <button class="btn" style="background:#4ec9b0;" onclick="game.generatePersonas()">
+                        Generate AI
+                    </button>
+                </div>
+
+                <button class="btn" id="btn-start" onclick="game.startPlanner()" style="margin-top:15px; width: 340px;" disabled>
+                    Start Planner
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. MONTHLY PLANNER (The Hub) -->
+    <div id="screen-planner" class="screen hidden">
+        <div class="notebook">
+            <!-- Left: Character Info -->
+            <div class="page left">
+                <div class="sticky-note">
+                    <h3><span id="p-name">Player</span>'s Planner</h3>
+                    <p>Job: <span id="p-job">-</span></p>
+                    <p>Goal: <span id="p-goal">-</span></p>
+                </div>
+                <img src="https://cdn-icons-png.flaticon.com/512/2666/2666505.png" width="100" style="opacity:0.5; margin: 20px auto; display:block">
+            </div>
+            
+            <!-- Right: The Grid -->
+            <div class="page right">
+                <h2>Difficulty: Level 1</h2>
+                <div class="month-grid" id="month-grid">
+                    <!-- Months injected here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. ACTIVITIES PAGE (Inside a Month) -->
+    <div id="screen-activities" class="screen hidden">
+        <div class="notebook">
+            <!-- Left: Stats & Bank -->
+            <div class="page left">
+                <h2><span id="act-month-name">January</span></h2>
+                
+                <!-- NET WORTH (Click to Open Banking Hub) -->
+                <div class="sticky-note pink clickable" onclick="bank.openUI()" style="cursor:pointer">
+                    <h3>💰 Net Worth</h3>
+                    <h1>$<span id="stat-net">0</span></h1>
+                    <small style="font-size:12px; text-decoration:underline;">(Click to Manage Bank)</small>
+                </div>
+
+                <!-- PERSONAL STATS -->
+                <div class="sticky-note blue">
+                    <h3>❤️ Life Stats</h3>
+                    <div style="margin-bottom:8px">
+                        <span style="font-size:12px">😊 Happiness (<span id="stat-happy">80</span>%)</span>
+                        <div class="stat-bar"><div id="bar-happy" style="width:80%; background:#ffd93d"></div></div>
+                    </div>
+                    <div style="margin-bottom:8px">
+                        <span style="font-size:12px">❤️ Health (<span id="stat-health">80</span>%)</span>
+                        <div class="stat-bar"><div id="bar-health" style="width:80%; background:#ff6b6b"></div></div>
+                    </div>
+                    <div>
+                        <span style="font-size:12px">🤝 Relations (<span id="stat-rel">50</span>%)</span>
+                        <div class="stat-bar"><div id="bar-rel" style="width:50%; background:#4ec9b0"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: To-Do List -->
+            <div class="page right">
+                <h2>To-Do List</h2>
+                <div id="todo-list">
+                    <div class="todo-item" onclick="game.openScenario('education')">
+                        <div class="checkbox" id="cb-education"></div> <span>📚 Education</span>
+                    </div>
+                    <div class="todo-item" onclick="game.openScenario('network')">
+                        <div class="checkbox" id="cb-network"></div> <span>🤝 Networking</span>
+                    </div>
+                    <div class="todo-item" onclick="game.openScenario('event')">
+                        <div class="checkbox" id="cb-event"></div> <span>🎉 Events</span>
+                    </div>
+                    <div class="todo-item" onclick="game.openScenario('daily')">
+                        <div class="checkbox" id="cb-daily"></div> <span>☕ Daily Spending</span>
+                    </div>
+                </div>
+
+                <div style="position: absolute; bottom: 40px; right: 40px;">
+                    <div class="sticky-note" style="background:#ef629f; color:white; cursor:pointer" onclick="game.endMonth()">
+                        End Month ->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. MONTHLY SUMMARY -->
+    <div id="screen-summary" class="screen hidden">
+        <div class="notebook">
+            <div class="page left">
+                <h2>Timely Summary</h2>
+                <div class="sticky-note">
+                    <p>Net Worth: $<span id="sum-net">0</span></p>
+                    <p>Savings: $<span id="sum-save">0</span></p>
+                </div>
+                <div class="fortune-scroll-box">
+                    <p><strong>Fortune Cat says:</strong></p>
+                    <p id="sum-advice" style="font-family:'Patrick Hand'; white-space: pre-wrap;">Loading advice...</p>
+                </div>
+            </div>
+            <div class="page right" style="text-align:center">
+                <h2>Spending Breakdown</h2>
+                <div class="pie-chart" id="pie-chart"></div>
+                <div id="pie-legend" class="pie-legend"></div>
+                <button class="btn" onclick="game.nextMonth()" style="margin-top:20px">Start Next Month</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODALS ================= -->
+    
+    <!-- A. SCENARIO POPUP -->
+    <div id="modal-scenario" class="modal-overlay hidden">
+        <div class="popup-paper">
+            <h2 id="scen-title">Scenario</h2>
+            <p id="scen-desc">Loading...</p>
+            <div id="scen-choices"></div>
+            <button class="btn" onclick="document.getElementById('modal-scenario').classList.add('hidden')" style="margin-top:10px; background:#ccc; color:black">Cancel</button>
+        </div>
+    </div>
+
+    <!-- B. BANKING HUB (Wider Width Fixed) -->
+    <div id="modal-bank" class="modal-overlay hidden">
+        <div class="popup-paper" style="width: 95%; max-width: 1100px;">
+            <h2>Financial Hub</h2>
+            <div class="bank-grid-container">
+                <!-- Account 1 -->
+                <div class="bank-card">
+                    <h4>💸 Cashflow</h4>
+                    <p class="rate">0.5% p.a.</p>
+                    <p class="balance">$<span id="bal-cash">0</span></p>
+                    <div class="input-group">
+                        <input type="number" id="in-cash" placeholder="Amount" oninput="bank.sync('cash', 'num')">
+                        <input type="range" id="sl-cash" value="0" oninput="bank.sync('cash', 'slide')">
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn small" onclick="bank.transfer('cash', 'in')">Deposit</button>
+                        <button class="btn small" onclick="bank.transfer('cash', 'out')">Withdraw</button>
+                    </div>
+                </div>
+                <!-- Account 2 -->
+                <div class="bank-card">
+                    <h4>🛡️ HYSA (Emergency)</h4>
+                    <p class="rate">1.0% p.a.</p>
+                    <p class="balance">$<span id="bal-hysa">0</span></p>
+                    <div class="input-group">
+                        <input type="number" id="in-hysa" placeholder="Amount" oninput="bank.sync('hysa', 'num')">
+                        <input type="range" id="sl-hysa" value="0" oninput="bank.sync('hysa', 'slide')">
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn small" onclick="bank.transfer('hysa', 'in')">Deposit</button>
+                        <button class="btn small" onclick="bank.transfer('hysa', 'out')">Withdraw</button>
+                    </div>
+                </div>
+                <!-- Account 3 -->
+                <div class="bank-card">
+                    <h4>🔒 Fixed Deposit</h4>
+                    <p class="rate">2.0% p.a.</p>
+                    <p class="balance">$<span id="bal-fixed">0</span></p>
+                    <div class="input-group">
+                        <input type="number" id="in-fixed" placeholder="Amount" oninput="bank.sync('fixed', 'num')">
+                        <input type="range" id="sl-fixed" value="0" oninput="bank.sync('fixed', 'slide')">
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn small" onclick="bank.transfer('fixed', 'in')">Deposit</button>
+                        <button class="btn small" onclick="bank.transfer('fixed', 'out')">Withdraw</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top:15px; border-top: 1px dashed #ccc; padding-top:10px;">
+                <p><strong>Total Debt (4% Interest): $<span id="bal-debt">0</span></strong></p>
+                <div style="display:flex; gap:10px; justify-content:center; align-items:center;">
+                    <input type="number" id="in-debt" placeholder="Repay Amount" style="width:150px">
+                    <button class="btn small" style="background:#ff6b6b" onclick="bank.repayDebt()">Repay Debt</button>
+                </div>
+            </div>
+
+            <hr style="margin: 15px 0; border: 0; border-top: 1px dashed #ccc;">
+            <button class="btn" onclick="invest.openUI()" style="width:100%; background:#4ec9b0; margin-bottom:10px;">
+                📈 Open Investment Portfolio
+            </button>
+
+            <button class="btn" onclick="bank.closeUI()" style="margin-top:15px">Done</button>
+        </div>
+    </div>
+
+    <!-- C. INVESTMENT TERMINAL -->
+    <div id="modal-invest" class="modal-overlay hidden">
+        <div class="popup-paper" style="width: 850px; height: 650px; display:flex; flex-direction:column;">
+            <h2>Investment Portfolio</h2>
+            <div class="invest-tabs">
+                <button class="tab-btn" onclick="invest.load('tbill')">T-Bill</button>
+                <button class="tab-btn" onclick="invest.load('sti')">STI ETF</button>
+                <button class="tab-btn" onclick="invest.load('sp500')">S&P 500</button>
+                <button class="tab-btn" onclick="invest.load('gold')">Gold</button>
+                <button class="tab-btn" onclick="invest.load('btc')">Bitcoin</button>
+            </div>
+            <div class="invest-display">
+                <div class="invest-controls">
+                    <h3 id="inv-name" style="color:#4ec9b0">Select Asset</h3>
+                    <hr>
+                    <p>Price: <span id="inv-price">-</span></p>
+                    <p>Risk: <span id="inv-risk">-</span></p>
+                    <p>Owned: <strong>$<span id="inv-owned">0</span></strong></p>
+                    <hr>
+                    <input type="number" id="inv-amount" placeholder="Amount ($)" style="width:100%; margin-bottom:10px;">
+                    <button class="btn small" style="background:#4ec9b0; width:100%; margin:5px 0;" onclick="invest.trade('buy')">Buy</button>
+                    <button class="btn small" style="background:#ff6b6b; width:100%; margin:5px 0;" onclick="invest.trade('sell')">Sell</button>
+                </div>
+                <div class="invest-chart" id="tv-chart-container"></div>
+            </div>
+            
+            <button class="btn" onclick="invest.closeUI()" style="margin-top:10px">Back to Bank</button>
+        </div>
+    </div>
+
+    <!-- D. CHATBOT OVERLAY -->
+    <div id="modal-chat" class="modal-overlay hidden" style="z-index:4000;">
+        <div class="popup-paper" style="width: 400px; height: 500px; display:flex; flex-direction:column; padding:0; overflow:hidden;">
+            <div style="background:#ef629f; padding:15px; color:white; display:flex; justify-content:space-between;">
+                <h3 style="margin:0">🐱 Chat</h3>
+                <span style="cursor:pointer; font-weight:bold;" onclick="document.getElementById('modal-chat').classList.add('hidden')">✖</span>
+            </div>
+            <div id="chat-history" class="chat-history">
+                <p class="bot-msg">Meow! Ask me about money!</p>
+            </div>
+            <div class="chat-input" style="padding:10px; background:#eee; display:flex; gap:5px;">
+                <input type="text" id="chat-user-input" placeholder="Type here..." style="flex:1; padding:10px; border-radius:5px; border:1px solid #ccc;">
+                <button class="btn small" style="margin:0; width:auto;" onclick="chatbot.send()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>

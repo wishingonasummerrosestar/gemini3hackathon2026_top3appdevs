@@ -1,0 +1,351 @@
+@import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Fredoka:wght@400;600&display=swap');
+
+body {
+    background: linear-gradient(180deg, #eecda3 0%, #ef629f 100%); /* Peach gradient */
+    font-family: 'Fredoka', sans-serif; /* Round cutesy font */
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+}
+
+/* SCREEN MANAGER */
+.screen {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    display: flex; justify-content: center; align-items: center;
+}
+.hidden { display: none !important; }
+
+/* --- FORTUNE CAT OVERLAY (Fixed) --- */
+#fortune-cat-overlay {
+    position: fixed; 
+    bottom: 20px; 
+    right: 20px;
+    z-index: 10000; /* Stays on top */
+    
+    /* Give it real size again so it renders */
+    width: auto; 
+    height: auto;
+    max-width: 400px;
+    
+    /* Layout: Stack Bubble on TOP of Cat */
+    display: flex; 
+    flex-direction: column; 
+    align-items: flex-end; /* Align to the right */
+    
+    /* MAGIC TRICK: The container is invisible to mouse clicks */
+    pointer-events: none; 
+}
+
+/* Make the specific parts clickable again */
+#cat-bubble {
+    pointer-events: auto; 
+    background: white; 
+    border: 3px solid #000; 
+    border-radius: 20px;
+    padding: 15px; 
+    margin-bottom: 10px; /* Space between bubble and cat */
+    font-family: 'Patrick Hand', cursive; 
+    font-size: 18px;
+    box-shadow: 4px 4px 0px rgba(0,0,0,0.2);
+    
+    /* Animation settings */
+    transition: opacity 0.5s ease-in-out;
+    opacity: 0; 
+}
+
+.cat-avatar { 
+    pointer-events: auto; 
+    width: 120px; 
+    height: auto;
+    filter: drop-shadow(4px 4px 0px rgba(0,0,0,0.2)); 
+    cursor: pointer;
+    
+    /* Ensure it doesn't move weirdly */
+    transform: none; 
+}
+
+/* NOTEBOOK CONTAINER */
+.notebook {
+    width: 900px; height: 600px;
+    background-color: #fcfcfc;
+    border-radius: 10px;
+    display: flex;
+    box-shadow: 10px 10px 20px rgba(0,0,0,0.2);
+    position: relative;
+}
+
+/* PAGES */
+/* GENERIC PAGE SETTINGS */
+.page { 
+    flex: 1; 
+    padding: 40px; 
+    position: relative; 
+}
+
+/* LEFT PAGE (Mint with White Grid) */
+.page.left { 
+    background-color: #b2e4e0; /* Base Color */
+    
+    /* The Grid Pattern */
+    background-image: 
+        linear-gradient(rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.5) 1px, transparent 1px);
+    
+    background-size: 20px 20px; /* Size of the squares */
+    border-radius: 10px 0 0 10px; 
+}
+
+/* RIGHT PAGE (Cream with Light Blue Grid - Classic Math Paper) */
+.page.right { 
+    background-color: #fdf6e3; /* Base Color */
+    
+    /* The Grid Pattern */
+    background-image: 
+        linear-gradient(#add8e6 1px, transparent 1px),
+        linear-gradient(90deg, #add8e6 1px, transparent 1px);
+    
+    background-size: 20px 20px; /* Size of the squares */
+    border-radius: 0 10px 10px 0; 
+}
+
+/* STICKY NOTES (Straight Version) */
+.sticky-note {
+    background: #fff68f; 
+    padding: 15px; 
+    
+    /* REMOVED ROTATION */
+    transform: none; 
+    
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.1); 
+    margin-bottom: 20px;
+    font-family: 'Patrick Hand', cursive;
+    border-radius: 4px; /* Added slight curve so it looks neat */
+}
+
+.sticky-note.pink { 
+    background: #ffccdd; 
+    /* REMOVED ROTATION */
+}
+
+.sticky-note.blue { 
+    background: #cceeff; 
+    /* REMOVED ROTATION */
+}
+
+/* UI ELEMENTS */
+h1, h2, h3 { color: #333; margin: 0 0 10px 0; }
+
+/* MONTHLY GRID */
+.month-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+.month-card {
+    background: #fff; border: 2px solid #556b2f; border-radius: 5px;
+    height: 80px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    cursor: pointer; transition: 0.2s; position: relative;
+}
+.month-card:hover { transform: scale(1.05); }
+.month-card.locked { opacity: 0.5; filter: grayscale(1); pointer-events: none; }
+.month-card.completed::after { content: "🍀"; position: absolute; font-size: 24px; top: -10px; right: -10px; }
+
+/* TO-DO LIST */
+.todo-item {
+    display: flex; align-items: center; margin: 15px 0; cursor: pointer;
+    background: white; padding: 10px; border-radius: 8px; border: 2px solid #ddd;
+}
+.todo-item:hover { border-color: #ef629f; }
+.todo-item.done { opacity: 0.6; text-decoration: line-through; background: #eee; }
+.checkbox {
+    width: 20px; height: 20px; border: 2px solid #333; margin-right: 10px;
+    display: flex; justify-content: center; align-items: center;
+}
+
+/* BUTTONS */
+.btn {
+    background: #ff7eb3; 
+    border: 2px solid #000; 
+    color: white;
+    padding: 10px 20px; 
+    border-radius: 20px; 
+    cursor: pointer;
+    font-family: 'Fredoka', sans-serif; 
+    font-size: 16px;
+    box-shadow: 3px 3px 0px #000; 
+    transition: 0.1s;
+
+    /* --- ADD THESE 2 LINES --- */
+    min-width: 160px; /* Forces them to be at least this wide */
+    text-align: center; /* Ensures text stays in the middle */
+}
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0px #000; }
+.btn:active { transform: translate(3px, 3px); box-shadow: 0px 0px 0px #000; }
+
+/* PERSONA CARDS */
+.persona-grid { 
+    display: grid; 
+    grid-template-columns: repeat(4, 1fr); 
+    gap: 15px; /* I increased the gap slightly too, looks better */
+    
+    /* --- THE FIX --- */
+    width: 90%; /* Shrinks the grid so it has 5% margin on left/right */
+    max-width: 850px; /* Prevents it from getting too wide on huge screens */
+    /* ---------------- */
+}
+.persona-card.selected { border: 3px solid #ef629f; background: #fff0f5; }
+
+/* MODAL/POPUP SCENARIO */
+.modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5); z-index: 2000;
+    display: flex; justify-content: center; align-items: center;
+}
+.popup-paper {
+    background: #fff; width: 500px; padding: 30px;
+    border-radius: 5px; box-shadow: 10px 10px 0px #333;
+    border: 3px solid #333;
+    text-align: center;
+}
+.choice-btn {
+    display: block; width: 100%; margin: 10px 0; padding: 10px;
+    background: #f0f0f0; border: 2px solid #ccc; cursor: pointer; text-align: left;
+}
+.choice-btn:hover { background: #e0f7fa; border-color: #00bcd4; }
+
+/* BANKING SLIDERS */
+.bank-control { margin-bottom: 15px; }
+input[type=range] { width: 100%; }
+
+/* PIE CHART (Simple CSS Conic) */
+.pie-chart {
+    width: 150px; height: 150px; border-radius: 50%;
+    background: conic-gradient(#ff6b6b 0% 33%, #4ec9b0 33% 66%, #ffd93d 66% 100%);
+    margin: 20px auto; border: 2px solid #fff; box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+/* LEGEND STYLING */
+.pie-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+    text-align: left;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    color: #555;
+    background: #fff;
+    padding: 5px 10px;
+    border-radius: 15px;
+    border: 1px solid #ddd;
+}
+
+.color-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 8px;
+    border: 1px solid rgba(0,0,0,0.1);
+}
+
+/* ... Keep existing CSS ... */
+
+/* STATS BARS */
+.stat-bar {
+    width: 100%; height: 8px; background: #ddd; border-radius: 4px; margin-bottom: 10px; overflow: hidden;
+}
+.stat-bar div { height: 100%; border-radius: 4px; transition: width 0.3s; }
+
+/* BANK HUB */
+.bank-grid-container {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+}
+.bank-card {
+    background: #f4f4f4; border: 2px solid #ccc; padding: 10px; border-radius: 8px; font-size: 14px;
+}
+.bank-card h4 { font-size: 14px; margin: 5px 0; }
+.bank-card .rate { color: #4ec9b0; font-weight: bold; font-size: 12px; }
+.bank-card .balance { font-size: 20px; font-weight: bold; margin: 10px 0; }
+.bank-card input { width: 90%; margin: 5px 0; padding: 5px; }
+
+/* INVESTMENT TERMINAL */
+.invest-tabs { display: flex; gap: 5px; margin-bottom: 10px; justify-content: center; }
+.tab-btn {
+    background: #ddd; border: none; padding: 8px 15px; cursor: pointer; border-radius: 5px 5px 0 0;
+}
+.tab-btn:hover { background: #ccc; }
+
+.invest-display { display: flex; height: 100%; gap: 10px; border: 2px solid #333; padding: 10px; background: #fff; }
+.invest-controls { width: 30%; border-right: 1px solid #eee; padding-right: 10px; text-align: left; }
+.invest-chart { width: 70%; height: 100%; background: #000; }
+
+/* CHATBOT */
+.chat-history { flex: 1; overflow-y: auto; text-align: left; padding: 10px; border: 1px solid #ddd; margin: 10px 0; background: #f9f9f9; }
+.bot-msg { background: #eee; padding: 8px; border-radius: 10px; margin-bottom: 5px; display: inline-block; max-width: 80%; }
+.user-msg { background: #4ec9b0; color: white; padding: 8px; border-radius: 10px; margin-bottom: 5px; display: inline-block; max-width: 80%; align-self: flex-end; text-align: right; float: right; clear: both;}
+.chat-input { display: flex; gap: 5px; }
+
+/* SCROLLABLE FORTUNE BOX */
+.fortune-scroll-box {
+    background: #fff;
+    border: 2px solid #333;
+    padding: 15px;
+    border-radius: 10px;
+    
+    /* --- SCROLL LOGIC --- */
+    height: 320px;       /* Fixed height so it doesn't grow forever */
+    overflow-y: auto;    /* Adds scrollbar when text is too long */
+    /* -------------------- */
+    
+    font-size: 14px;
+    line-height: 1.5;
+    margin-top: 10px;
+}
+
+/* Custom Scrollbar Styling */
+.fortune-scroll-box::-webkit-scrollbar {
+    width: 8px;
+}
+.fortune-scroll-box::-webkit-scrollbar-track {
+    background: #eee;
+    border-radius: 4px;
+}
+.fortune-scroll-box::-webkit-scrollbar-thumb {
+    background: #555;
+    border-radius: 4px;
+}
+
+/* FORCE ALIGNMENT */
+.button-row {
+    display: flex;
+    justify-content: center; /* Center horizontally */
+    align-items: center;     /* Center vertically (Fixes the jumping) */
+    gap: 20px;               /* Space between buttons */
+    margin-top: 20px;
+    width: 100%;
+}
+
+/* --- CRITICAL UI FIX FOR BANKING --- */
+
+/* 1. Make the Modal wider to breathe */
+#modal-bank .popup-paper {
+    width: 90% !important;
+    max-width: 1200px !important;
+}
+
+/* 2. Shrink the buttons INSIDE the bank cards so they fit side-by-side */
+.bank-card .btn {
+    min-width: 0 !important; /* Ignore the 160px rule */
+    width: 48%; /* Each button takes up half the card */
+    padding: 8px 5px; /* Reduce padding to fit text */
+    font-size: 14px;
+}
+
+/* 3. Ensure the buttons sit in a row nicely */
+.bank-card .btn-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+}
